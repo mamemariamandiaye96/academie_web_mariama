@@ -1,16 +1,11 @@
-# React + Vite
+@'
+# Observations du cache TanStack Query (TD 7)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## 1. Navigation entre les pages d'étudiants (Page 1 -> Page 2 -> Page 1)
+- **Nombre d'appels HTTP émis :** 2 appels au total (`page=0` puis `page=1`).
+- **Explication :** Chaque page possède sa propre clé de requête (`['etudiants', { page, size, filiereCode }]`). Au retour à la page 1, la donnée est déjà en cache et fraîche (`staleTime` de 30 s), donc aucun nouvel appel réseau n'est déclenché.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## 2. Bascule entre Cours et Étudiants (< 30 s puis > 30 s)
+- **Retour en moins de 30 secondes :** Aucun appel HTTP n'est émis. La donnée est encore **fraîche (fresh)** et s'affiche immédiatement depuis le cache.
+- **Retour après 30 secondes :** La donnée est devenue **périmée (stale)**. Elle s'affiche immédiatement depuis le cache (sans écran vide ni clignotement), tout en déclenchant une requête de rafraîchissement en arrière-plan.
+'@ | Set-Content -Path NOTES.md -Encoding utf8

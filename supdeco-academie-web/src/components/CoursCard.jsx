@@ -1,0 +1,18 @@
+﻿export default function CoursCard({ cours, onModifier, onSupprimer }) {
+  return (
+    <article className="carte">
+      <h3>
+        {cours.code} – {cours.intitule}
+      </h3>
+      <p>{cours.credits} crédits</p>
+      <div className="barre">
+        <button className="secondaire" onClick={onModifier}>
+          Modifier
+        </button>
+        <button className="danger" onClick={onSupprimer}>
+          Supprimer
+        </button>
+      </div>
+    </article>
+  )
+}
