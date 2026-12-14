@@ -8,3 +8,5 @@ export function listerEtudiants({ page, size, filiereCode }) {
 
 export const creerEtudiant = (e) =>
   request('/api/etudiants', { method: 'POST', body: JSON.stringify(e) })
+
+export const obtenirEtudiant = (id) => request(`/api/etudiants/${id}`)

@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { useAuth } from '../auth/useAuth'
 import ErrorMessage from '../components/ErrorMessage'
-import EtudiantDetail from '../components/EtudiantDetail'
 import EtudiantForm from '../components/EtudiantForm'
 import Pagination from '../components/Pagination'
 import { useCreerEtudiant } from '../hooks/useEtudiantMutations'
@@ -10,11 +11,12 @@ import { useFilieres } from '../hooks/useFilieres'
 const TAILLE = 5
 
 export default function EtudiantsPage() {
-  const [page, setPage] = useState(1)
-  const [filiereCode, setFiliereCode] = useState('')
-  const [formulaireOuvert, setFormulaireOuvert] = useState(false)
-  const [etudiantChoisi, setEtudiantChoisi] = useState(null)
+  const { aRole } = useAuth()
+  const [params, setParams] = useSearchParams()
+  const page = Math.max(Number(params.get('page')) || 1, 1)
+  const filiereCode = params.get('filiere') ?? ''
 
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false)
   const filieres = useFilieres()
   const creer = useCreerEtudiant()
   const { data, isPending, isError, error, isFetching } = useEtudiants({
@@ -23,9 +25,18 @@ export default function EtudiantsPage() {
     filiereCode: filiereCode || undefined,
   })
 
+  function changerPage(p) {
+    setParams((precedents) => {
+      const suivants = new URLSearchParams(precedents)
+      suivants.set('page', String(p))
+      return suivants
+    })
+  }
+
   function changerFiliere(code) {
-    setFiliereCode(code)
-    setPage(1)
+    const suivants = new URLSearchParams()
+    if (code) suivants.set('filiere', code)
+    setParams(suivants)
   }
 
   const totalPages = data?.page?.totalPages ?? data?.totalPages ?? 1
@@ -34,7 +45,11 @@ export default function EtudiantsPage() {
     <section>
       <h2>Étudiants</h2>
       <div className="barre">
-        <select value={filiereCode} onChange={(e) => changerFiliere(e.target.value)}>
+        <select
+          aria-label="Filtrer par filière"
+          value={filiereCode}
+          onChange={(e) => changerFiliere(e.target.value)}
+        >
           <option value="">Toutes les filières</option>
           {(filieres.data ?? []).map((f) => (
             <option key={f.id} value={f.code}>
@@ -42,7 +57,9 @@ export default function EtudiantsPage() {
             </option>
           ))}
         </select>
-        <button onClick={() => setFormulaireOuvert(true)}>Nouvel étudiant</button>
+        {aRole('ADMIN') && (
+          <button onClick={() => setFormulaireOuvert(true)}>Nouvel étudiant</button>
+        )}
         {isFetching && <span>Actualisation...</span>}
       </div>
 
@@ -80,12 +97,7 @@ export default function EtudiantsPage() {
                   <td>{e.email}</td>
                   <td>{e.filiereCode}</td>
                   <td>
-                    <button
-                      className="secondaire"
-                      onClick={() => setEtudiantChoisi(e)}
-                    >
-                      Détail
-                    </button>
+                    <Link to={`/etudiants/${e.id}`}>Détail</Link>
                   </td>
                 </tr>
               ))}
@@ -94,16 +106,9 @@ export default function EtudiantsPage() {
           <Pagination
             page={page}
             totalPages={totalPages}
-            onChange={setPage}
+            onChange={changerPage}
           />
         </>
-      )}
-
-      {etudiantChoisi && (
-        <EtudiantDetail
-          etudiant={etudiantChoisi}
-          onFermer={() => setEtudiantChoisi(null)}
-        />
       )}
     </section>
   )

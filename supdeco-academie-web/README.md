@@ -1,11 +1,62 @@
+# 1. Créer .env.example (sans secret)
 @'
-# Observations du cache TanStack Query (TD 7)
+VITE_API_URL=http://localhost:8080
+'@ | Set-Content -Path .env.example -Encoding utf8
 
-## 1. Navigation entre les pages d'étudiants (Page 1 -> Page 2 -> Page 1)
-- **Nombre d'appels HTTP émis :** 2 appels au total (`page=0` puis `page=1`).
-- **Explication :** Chaque page possède sa propre clé de requête (`['etudiants', { page, size, filiereCode }]`). Au retour à la page 1, la donnée est déjà en cache et fraîche (`staleTime` de 30 s), donc aucun nouvel appel réseau n'est déclenché.
+# 2. Remplir README.md
+@'
+# Supdeco Académie – Application Web (React)
 
-## 2. Bascule entre Cours et Étudiants (< 30 s puis > 30 s)
-- **Retour en moins de 30 secondes :** Aucun appel HTTP n'est émis. La donnée est encore **fraîche (fresh)** et s'affiche immédiatement depuis le cache.
-- **Retour après 30 secondes :** La donnée est devenue **périmée (stale)**. Elle s'affiche immédiatement depuis le cache (sans écran vide ni clignotement), tout en déclenchant une requête de rafraîchissement en arrière-plan.
-'@ | Set-Content -Path NOTES.md -Encoding utf8
+Interface web de gestion académique (cours, étudiants, inscriptions, notes et relevé étudiant) développée avec React, Vite, TanStack Query, React Hook Form, Zod et React Router.  
+**Auteur :** NDIAYE Mame Mariama (M1 Génie Logiciel – Supdeco Dakar).
+
+## Prérequis
+- Node.js 24 LTS (ou 20+) et npm
+- L'API REST `supdeco-academie-api` démarrée sur `http://localhost:8080`
+
+## Installation et lancement
+1. Copier `.env.example` en `.env.development` et vérifier l'URL de l'API :
+   ```bash
+   cp .env.example .env.development
+   ```
+2. Installer les dépendances :
+   ```bash
+   npm install
+   ```
+3. Lancer le serveur de développement :
+   ```bash
+   npm run dev
+   ```
+4. Ouvrir `http://localhost:5173` dans le navigateur.
+
+## Comptes de démonstration
+
+| Rôle | Identifiant | Mot de passe |
+|---|---|---|
+| ADMIN | `admin` | `Admin#2026` |
+| ENSEIGNANT | `prof.ndiaye` | `Prof#2026`|
+| ETUDIANT | `MAT001` | `Etu#2026` |
+
+## Tests et qualité
+```bash
+npm run lint
+npm run test:run
+npm run build
+```
+
+## Structure du projet
+```text
+src/
+├── api/          # Client HTTP centralisé (fetch, ApiError, endpoints)
+├── auth/         # Contexte d'authentification JWT, décodage, gardes RequireRole
+├── components/   # Composants réutilisables et formulaires (CoursForm, EtudiantForm...)
+├── hooks/        # Hooks TanStack Query (requêtes et mutations)
+├── pages/        # Pages de l'application (Login, Accueil, Cours, Étudiants, Relevé)
+└── schemas/      # Règles de validation Zod alignées sur l'API
+```
+
+## Fonctionnalités bonus réalisées
+- [ ] Export PDF des relevés de notes
+- [ ] E-mail de confirmation d'inscription
+- [ ] Déploiement Docker complet
+'@ | Set-Content -Path README.md -Encoding utf8

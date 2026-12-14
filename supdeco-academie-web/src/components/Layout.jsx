@@ -1,13 +1,14 @@
+﻿import { Outlet } from 'react-router'
 import Navbar from './Navbar'
 
-export default function Layout({ children, onglet, onChangerOnglet }) {
+export default function Layout() {
   return (
     <>
-      <header>
-        <h1>Supdeco Académie</h1>
-        <Navbar onglet={onglet} onChangerOnglet={onChangerOnglet} />
-      </header>
-      <main>{children}</main>
+      <Navbar />
+      <main className="contenu">
+        <Outlet />
+      </main>
+      <footer className="pied">Supdeco Dakar – M1 Génie Logiciel</footer>
     </>
   )
 }

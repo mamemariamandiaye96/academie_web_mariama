@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/useAuth'
 import CoursCard from './CoursCard'
 import CoursForm from './CoursForm'
 import ErrorMessage from './ErrorMessage'
@@ -10,6 +11,7 @@ import {
 } from '../hooks/useCoursMutations'
 
 export default function CoursPage() {
+  const { aRole } = useAuth()
   const { data, isPending, isError, error } = useCours()
   const creer = useCreerCours()
   const modifier = useModifierCours()
@@ -49,7 +51,9 @@ export default function CoursPage() {
         >
           Trier par code ({ordre === 'asc' ? '↑' : '↓'})
         </button>
-        <button onClick={() => setEdition('nouveau')}>Nouveau cours</button>
+        {aRole('ADMIN') && (
+          <button onClick={() => setEdition('nouveau')}>Nouveau cours</button>
+        )}
       </div>
 
       {edition === 'nouveau' && (

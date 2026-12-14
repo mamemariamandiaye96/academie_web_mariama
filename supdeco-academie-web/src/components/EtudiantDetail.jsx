@@ -1,9 +1,12 @@
-﻿import { useInscrire, useInscriptions, useSaisirNote } from '../hooks/useInscriptions'
+﻿import { useAuth } from '../auth/useAuth'
+import { useInscrire, useInscriptions, useSaisirNote } from '../hooks/useInscriptions'
 import ErrorMessage from './ErrorMessage'
 import InscriptionForm from './InscriptionForm'
 import NoteForm from './NoteForm'
 
 export default function EtudiantDetail({ etudiant, onFermer }) {
+  const { aRole } = useAuth()
+  const peutSaisir = aRole('ADMIN', 'ENSEIGNANT')
   const { data, isPending, isError, error } = useInscriptions(etudiant.id)
   const inscrire = useInscrire(etudiant.id)
   const saisirNote = useSaisirNote(etudiant.id)
@@ -17,9 +20,11 @@ export default function EtudiantDetail({ etudiant, onFermer }) {
         <h3>
           {etudiant.prenom} {etudiant.nom} ({etudiant.matricule})
         </h3>
-        <button className="secondaire" onClick={onFermer}>
-          Fermer
-        </button>
+        {onFermer && (
+          <button className="secondaire" onClick={onFermer}>
+            Fermer
+          </button>
+        )}
       </div>
 
       {isPending && <p>Chargement des inscriptions...</p>}
@@ -31,7 +36,7 @@ export default function EtudiantDetail({ etudiant, onFermer }) {
               <th>Cours</th>
               <th>Année</th>
               <th>Note</th>
-              <th>Saisir</th>
+              {peutSaisir && <th>Saisir</th>}
             </tr>
           </thead>
           <tbody>
@@ -45,11 +50,13 @@ export default function EtudiantDetail({ etudiant, onFermer }) {
                 <td>{i.coursCode}</td>
                 <td>{i.anneeUniversitaire}</td>
                 <td>{i.note ?? '-'}</td>
-                <td>
-                  <NoteForm
-                    onSoumettre={(note) => saisirNote.mutateAsync({ id: i.id, note })}
-                  />
-                </td>
+                {peutSaisir && (
+                  <td>
+                    <NoteForm
+                      onSoumettre={(note) => saisirNote.mutateAsync({ id: i.id, note })}
+                    />
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

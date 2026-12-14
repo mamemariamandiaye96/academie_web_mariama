@@ -1,4 +1,6 @@
-﻿const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+﻿import { lireJeton } from '../auth/session'
+
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
 export class ApiError extends Error {
   constructor(status, problem) {
@@ -9,10 +11,10 @@ export class ApiError extends Error {
   }
 }
 
-let fournisseurJeton = () => import.meta.env.VITE_DEV_TOKEN ?? null
+let surNonAutorise = null
 
-export function definirFournisseurJeton(f) {
-  fournisseurJeton = f
+export function definirSurNonAutorise(f) {
+  surNonAutorise = f
 }
 
 export async function request(chemin, options = {}) {
@@ -20,10 +22,14 @@ export async function request(chemin, options = {}) {
   headers.set('Accept', 'application/json')
   if (options.body) headers.set('Content-Type', 'application/json')
 
-  const jeton = fournisseurJeton()
+  const jeton = lireJeton()
   if (jeton) headers.set('Authorization', `Bearer ${jeton}`)
 
   const reponse = await fetch(`${BASE_URL}${chemin}`, { ...options, headers })
+
+  if (reponse.status === 401 && !chemin.startsWith('/api/auth/')) {
+    surNonAutorise?.()
+  }
 
   if (!reponse.ok) {
     let problem
