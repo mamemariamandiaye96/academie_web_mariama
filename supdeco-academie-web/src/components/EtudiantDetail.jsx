@@ -1,4 +1,6 @@
-﻿import { useAuth } from '../auth/useAuth'
+﻿import { useState } from 'react'
+import { telechargerRelevePdf } from '../api/releve'
+import { useAuth } from '../auth/useAuth'
 import { useInscrire, useInscriptions, useSaisirNote } from '../hooks/useInscriptions'
 import ErrorMessage from './ErrorMessage'
 import InscriptionForm from './InscriptionForm'
@@ -7,9 +9,22 @@ import NoteForm from './NoteForm'
 export default function EtudiantDetail({ etudiant, onFermer }) {
   const { aRole } = useAuth()
   const peutSaisir = aRole('ADMIN', 'ENSEIGNANT')
+  const [erreurPdf, setErreurPdf] = useState(null)
   const { data, isPending, isError, error } = useInscriptions(etudiant.id)
   const inscrire = useInscrire(etudiant.id)
   const saisirNote = useSaisirNote(etudiant.id)
+
+  async function exporterPdf() {
+    setErreurPdf(null)
+    try {
+      await telechargerRelevePdf(
+        `/api/etudiants/${etudiant.id}/releve/pdf`,
+        `releve-${etudiant.matricule}.pdf`,
+      )
+    } catch (e) {
+      setErreurPdf(e)
+    }
+  }
 
   return (
     <section
@@ -20,13 +35,19 @@ export default function EtudiantDetail({ etudiant, onFermer }) {
         <h3>
           {etudiant.prenom} {etudiant.nom} ({etudiant.matricule})
         </h3>
-        {onFermer && (
-          <button className="secondaire" onClick={onFermer}>
-            Fermer
-          </button>
-        )}
+        <div className="barre">
+          {peutSaisir && (
+            <button onClick={exporterPdf}>Télécharger en PDF</button>
+          )}
+          {onFermer && (
+            <button className="secondaire" onClick={onFermer}>
+              Fermer
+            </button>
+          )}
+        </div>
       </div>
 
+      {erreurPdf && <ErrorMessage error={erreurPdf} />}
       {isPending && <p>Chargement des inscriptions...</p>}
       {isError && <ErrorMessage error={error} />}
       {data && (

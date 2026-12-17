@@ -1,8 +1,11 @@
-﻿import { useQuery } from '@tanstack/react-query'
-import { monReleve } from '../api/releve'
+﻿import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { monReleve, telechargerRelevePdf } from '../api/releve'
 import ErrorMessage from '../components/ErrorMessage'
 
 export default function MonRelevePage() {
+  const [erreurPdf, setErreurPdf] = useState(null)
+  const [telechargement, setTelechargement] = useState(false)
   const { data, isPending, isError, error } = useQuery({
     queryKey: ['mon-releve'],
     queryFn: monReleve,
@@ -13,11 +16,29 @@ export default function MonRelevePage() {
 
   const notes = data.notes ?? []
 
+  async function exporterPdf() {
+    setErreurPdf(null)
+    setTelechargement(true)
+    try {
+      await telechargerRelevePdf('/api/me/releve/pdf', `releve-${data.matricule}.pdf`)
+    } catch (e) {
+      setErreurPdf(e)
+    } finally {
+      setTelechargement(false)
+    }
+  }
+
   return (
     <section>
-      <h2>
-        Relevé de notes – {data.prenom} {data.nom} ({data.matricule})
-      </h2>
+      <div className="barre" style={{ justifyContent: 'space-between' }}>
+        <h2>
+          Relevé de notes – {data.prenom} {data.nom} ({data.matricule})
+        </h2>
+        <button onClick={exporterPdf} disabled={telechargement}>
+          {telechargement ? 'Génération...' : 'Télécharger en PDF'}
+        </button>
+      </div>
+      {erreurPdf && <ErrorMessage error={erreurPdf} />}
       {data.filiere && <p><strong>Filière :</strong> {data.filiere}</p>}
       <table>
         <thead>
